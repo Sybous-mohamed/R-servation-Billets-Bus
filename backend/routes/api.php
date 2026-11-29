@@ -17,6 +17,8 @@ use App\Http\Controllers\Api\PaymentSimulationController;
 use App\Http\Controllers\Api\CancellationRequestController;
 use App\Http\Controllers\Api\TicketPdfController;
 use App\Http\Controllers\Api\Admin\TicketScanController;
+use App\Http\Controllers\Api\RouteRequestController;
+use App\Http\Controllers\Api\Admin\RouteRequestManagementController;
 
 Route::get('/status', function () {
     DB::select('SELECT 1');
@@ -68,6 +70,22 @@ Route::middleware('auth:sanctum')->group(function () {
         'reservations/{reservation}/ticket',
         TicketPdfController::class
     );
+
+    Route::get(
+        'route-requests',
+        [RouteRequestController::class, 'index']
+    );
+
+    Route::post(
+        'route-requests',
+        [RouteRequestController::class, 'store']
+    )->middleware('throttle:10,1');
+
+    Route::get(
+        'route-requests/{routeRequest}',
+        [RouteRequestController::class, 'show']
+    );
+
 
 });
 
@@ -132,5 +150,25 @@ Route::middleware(['auth:sanctum', 'admin'])
             [TicketScanController::class, 'scan']
         );
 
+        Route::get(
+            'route-requests/summary',
+            [RouteRequestManagementController::class, 'summary']
+        );
+
+        // Admin - Demandes de trajets
+        Route::get(
+            'route-requests',
+            [RouteRequestManagementController::class, 'index']
+        );
+
+        Route::get(
+            'route-requests/{routeRequest}',
+            [RouteRequestManagementController::class, 'show']
+        );
+
+        Route::patch(
+            'route-requests/{routeRequest}/review',
+            [RouteRequestManagementController::class, 'review']
+        );
 
 });
