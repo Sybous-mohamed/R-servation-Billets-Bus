@@ -1,4 +1,3 @@
-
 services:
 
   frontend:
@@ -17,6 +16,26 @@ services:
     build: ./backend
     ports:
       - "8000:8000"
+    volumes:
+      - ./backend:/app
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: academic_db
+      DB_USERNAME: academic_user
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  scheduler:
+    build: ./backend
+    working_dir: /app
+    command: ["php", "artisan", "schedule:work"]
+    restart: unless-stopped
     volumes:
       - ./backend:/app
     environment:
