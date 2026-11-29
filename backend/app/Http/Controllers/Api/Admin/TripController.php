@@ -128,6 +128,30 @@ class TripController extends Controller
                 ]);
             }
 
+            // Limiter l'ouverture de l'embarquement
+            if ($newStatus === 'boarding') {
+
+                $departure = \Carbon\CarbonImmutable::parse(
+                    $trip->departure_at
+                );
+
+                $boardingOpensAt = $departure->subMinutes(60);
+
+                if (now()->lessThan($boardingOpensAt)) {
+                    throw ValidationException::withMessages([
+                        'status' =>
+                            'Embarquement disponible uniquement 60 minutes avant le depart.',
+                    ]);
+                }
+
+                if (now()->greaterThanOrEqualTo($departure)) {
+                    throw ValidationException::withMessages([
+                        'status' =>
+                            'Impossible d ouvrir l embarquement apres le depart prevu.',
+                    ]);
+                }
+            }
+
             // 3. Règles d'annulation
             if ($newStatus === 'cancelled') {
 

@@ -10,6 +10,13 @@ use App\Http\Controllers\Api\Admin\RouteController;
 use App\Http\Controllers\Api\Admin\RecurringScheduleController;
 use App\Http\Controllers\Api\Admin\TripController;
 use App\Http\Controllers\Api\Admin\RecurringTripGenerationController;
+use App\Http\Controllers\Api\Admin\CancellationReviewController;
+use App\Http\Controllers\Api\SeatAvailabilityController;
+use App\Http\Controllers\Api\ReservationController;
+use App\Http\Controllers\Api\PaymentSimulationController;
+use App\Http\Controllers\Api\CancellationRequestController;
+use App\Http\Controllers\Api\TicketPdfController;
+use App\Http\Controllers\Api\Admin\TicketScanController;
 
 Route::get('/status', function () {
     DB::select('SELECT 1');
@@ -38,6 +45,30 @@ Route::middleware('throttle:5,1')->group(function () {
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get(
+        'trips/{trip}/seat-availability',
+        SeatAvailabilityController::class
+    );
+    Route::post(
+        'reservations',
+        [ReservationController::class, 'store']
+    );
+
+    Route::post(
+        'reservations/{reservation}/simulate-payment',
+        PaymentSimulationController::class
+    );
+
+    Route::post(
+        'reservations/{reservation}/request-cancellation',
+        [CancellationRequestController::class, 'store']
+    );
+
+    Route::get(
+        'reservations/{reservation}/ticket',
+        TicketPdfController::class
+    );
+
 });
 
 // Test d'accès administrateur
@@ -78,4 +109,28 @@ Route::middleware(['auth:sanctum', 'admin'])
             [TripController::class, 'updateStatus']
         );
 
-    });
+
+        Route::get(
+            'cancellation-requests',
+            [CancellationReviewController::class, 'index']
+        );
+
+        Route::patch(
+            'cancellation-requests/{cancellationRequest}/review',
+            [CancellationReviewController::class, 'review']
+        );
+
+        // Verification QR sans consommation
+        Route::post(
+            'tickets/verify',
+            [TicketScanController::class, 'verify']
+        );
+
+        // Scan QR et embarquement
+        Route::post(
+            'tickets/scan',
+            [TicketScanController::class, 'scan']
+        );
+
+
+});
