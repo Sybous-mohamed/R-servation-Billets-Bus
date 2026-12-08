@@ -46,7 +46,13 @@ Route::middleware('throttle:5,1')->group(function () {
 // Routes protégées
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
+    Route::patch('/me', [AuthController::class, 'updateProfile']);
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::post('/me/avatar', [AuthController::class, 'uploadAvatar'])
+        ->middleware('auth:sanctum');
+
+    Route::delete('/me/avatar', [AuthController::class, 'deleteAvatar'])
+        ->middleware('auth:sanctum');
     Route::get(
         'trips/{trip}/seat-availability',
         SeatAvailabilityController::class
@@ -172,3 +178,19 @@ Route::middleware(['auth:sanctum', 'admin'])
         );
 
 });
+
+Route::get('/public/cities', [
+    \App\Http\Controllers\Api\TripCatalogController::class,
+    'cities'
+]);
+
+Route::get('/trip-search', [
+    \App\Http\Controllers\Api\TripCatalogController::class,
+    'search'
+])->middleware('auth:sanctum');
+
+
+Route::get(
+    '/my-reservations',
+    \App\Http\Controllers\Api\MyReservationsController::class
+)->middleware('auth:sanctum');
